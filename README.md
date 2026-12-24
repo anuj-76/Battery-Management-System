@@ -60,8 +60,6 @@ These are the configured thresholds used in the simulation.
 4. Change the simulated sensor inputs to observe battery readings and protection responses.
 5. Configure the MQTT dashboard connection if dashboard monitoring is required.
 
-## Limitations
-This project is a simulation-based implementation and has not been validated on a physical battery pack. It is intended for learning and demonstration, not for use as a real battery protection system.
 
 ## Technologies Used
 ESP32 | Embedded C++ | Wokwi | MQTT | HTML | CSS | JavaScript
