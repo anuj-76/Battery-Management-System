@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMS Dashboard</title>
+<style>body{font-family:sans-serif;background:#111;color:#eee;max-width:480px;margin:auto;padding:16px}
+div{background:#222;border-radius:8px;padding:12px;margin:8px 0;display:flex;justify-content:space-between}</style>
+<h2>3S Battery Monitor</h2><div id="s">Connecting…</div><main id="m"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+<script>
+const TOPIC="anuj76/pce-bms-7q4x/data", s=document.getElementById("s"), m=document.getElementById("m");
+const cl=mqtt.connect("wss://broker.hivemq.com:8884/mqtt"); let last=0;
+cl.on("connect",()=>{cl.subscribe(TOPIC);s.textContent="Waiting for data…"});
+cl.on("message",(_,msg)=>{let d;try{d=JSON.parse(msg)}catch{return}
+ if(!Array.isArray(d.c))return; last=Date.now();
+ const f=["OV","UV","OT","OC"].filter((_,i)=>d.f>>i&1).join(" ");
+ s.textContent=f?"FAULT: "+f:"Normal"; s.style.background=f?"#a22":"#173";
+ const rows=d.c.map((v,i)=>["Cell "+(i+1),Number(v).toFixed(2)+" V"+(d.b>>i&1?" (balancing)":"")]);
+ rows.push(["Current",d.i+" A"],["Temperature",d.t+" °C"],["SoC",d.soc+" %"]);
+ m.replaceChildren(...rows.map(r=>{const e=document.createElement("div");r.forEach(x=>{const p=document.createElement("span");p.textContent=x;e.append(p)});return e}))});
+setInterval(()=>{if(last&&Date.now()-last>5000){s.textContent="No data (stale)";s.style.background="#850"}},1000);
+</script>

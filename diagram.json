@@ -1,0 +1,420 @@
+{
+ "version": 1,
+ "author": "Anuj Shinde",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "wokwi-esp32-devkit-v1",
+   "id": "esp",
+   "top": 0,
+   "left": 0
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "c1",
+   "top": -180,
+   "left": -260,
+   "attrs": {
+    "value": "614"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "c2",
+   "top": -180,
+   "left": -160,
+   "attrs": {
+    "value": "614"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "c3",
+   "top": -180,
+   "left": -60,
+   "attrs": {
+    "value": "614"
+   }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "cur",
+   "top": -180,
+   "left": 40,
+   "attrs": {
+    "value": "614"
+   }
+  },
+  {
+   "type": "wokwi-ntc-temperature-sensor",
+   "id": "ntc",
+   "top": -180,
+   "left": 160,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-lcd1602",
+   "id": "lcd",
+   "top": 220,
+   "left": -60,
+   "attrs": {
+    "pins": "i2c"
+   }
+  },
+  {
+   "type": "wokwi-relay-module",
+   "id": "relay",
+   "top": 0,
+   "left": 220,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-buzzer",
+   "id": "bz",
+   "top": 100,
+   "left": 240,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-led",
+   "id": "ok",
+   "top": 60,
+   "left": -200,
+   "attrs": {
+    "color": "green"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rok",
+   "top": 140,
+   "left": -210,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "bad",
+   "top": 60,
+   "left": -140,
+   "attrs": {
+    "color": "red"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rbad",
+   "top": 140,
+   "left": -150,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "b0",
+   "top": -100,
+   "left": 180,
+   "attrs": {
+    "color": "yellow",
+    "label": "BAL1"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rb0",
+   "top": -30,
+   "left": 170,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "b1",
+   "top": -100,
+   "left": 240,
+   "attrs": {
+    "color": "yellow",
+    "label": "BAL2"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rb1",
+   "top": -30,
+   "left": 230,
+   "attrs": {
+    "value": "220"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "b2",
+   "top": -100,
+   "left": 300,
+   "attrs": {
+    "color": "yellow",
+    "label": "BAL3"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rb2",
+   "top": -30,
+   "left": 290,
+   "attrs": {
+    "value": "220"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "esp:TX0",
+   "$serialMonitor:RX",
+   "",
+   []
+  ],
+  [
+   "esp:RX0",
+   "$serialMonitor:TX",
+   "",
+   []
+  ],
+  [
+   "c1:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "c1:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "c1:SIG",
+   "esp:D34",
+   "green",
+   []
+  ],
+  [
+   "c2:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "c2:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "c2:SIG",
+   "esp:D35",
+   "green",
+   []
+  ],
+  [
+   "c3:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "c3:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "c3:SIG",
+   "esp:D32",
+   "green",
+   []
+  ],
+  [
+   "cur:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "cur:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "cur:SIG",
+   "esp:D33",
+   "green",
+   []
+  ],
+  [
+   "ntc:VCC",
+   "esp:3V3",
+   "red",
+   []
+  ],
+  [
+   "ntc:GND",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "ntc:OUT",
+   "esp:VN",
+   "orange",
+   []
+  ],
+  [
+   "lcd:VCC",
+   "esp:VIN",
+   "red",
+   []
+  ],
+  [
+   "lcd:GND",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "lcd:SDA",
+   "esp:D21",
+   "blue",
+   []
+  ],
+  [
+   "lcd:SCL",
+   "esp:D22",
+   "purple",
+   []
+  ],
+  [
+   "relay:VCC",
+   "esp:VIN",
+   "red",
+   []
+  ],
+  [
+   "relay:GND",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "relay:IN",
+   "esp:D26",
+   "yellow",
+   []
+  ],
+  [
+   "bz:2",
+   "esp:D25",
+   "gray",
+   []
+  ],
+  [
+   "bz:1",
+   "esp:GND.2",
+   "black",
+   []
+  ],
+  [
+   "esp:D18",
+   "rok:1",
+   "green",
+   []
+  ],
+  [
+   "rok:2",
+   "ok:A",
+   "green",
+   []
+  ],
+  [
+   "ok:C",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "esp:D19",
+   "rbad:1",
+   "red",
+   []
+  ],
+  [
+   "rbad:2",
+   "bad:A",
+   "red",
+   []
+  ],
+  [
+   "bad:C",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "esp:D4",
+   "rb0:1",
+   "gold",
+   []
+  ],
+  [
+   "rb0:2",
+   "b0:A",
+   "gold",
+   []
+  ],
+  [
+   "b0:C",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "esp:RX2",
+   "rb1:1",
+   "gold",
+   []
+  ],
+  [
+   "rb1:2",
+   "b1:A",
+   "gold",
+   []
+  ],
+  [
+   "b1:C",
+   "esp:GND.1",
+   "black",
+   []
+  ],
+  [
+   "esp:TX2",
+   "rb2:1",
+   "gold",
+   []
+  ],
+  [
+   "rb2:2",
+   "b2:A",
+   "gold",
+   []
+  ],
+  [
+   "b2:C",
+   "esp:GND.1",
+   "black",
+   []
+  ]
+ ]
+}
