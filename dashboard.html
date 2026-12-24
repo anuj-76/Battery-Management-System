@@ -1,19 +1,737 @@
-<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BMS Dashboard</title>
-<style>body{font-family:sans-serif;background:#111;color:#eee;max-width:480px;margin:auto;padding:16px}
-div{background:#222;border-radius:8px;padding:12px;margin:8px 0;display:flex;justify-content:space-between}</style>
-<h2>3S Battery Monitor</h2><div id="s">Connecting…</div><main id="m"></main>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BMS | Battery Monitoring System</title>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
+
+<style>
+:root {
+    --bg: #090d16;
+    --card: #121a29;
+    --card2: #182337;
+    --border: #26344a;
+    --text: #edf3ff;
+    --muted: #8493aa;
+    --green: #35d39a;
+    --blue: #56a8ff;
+    --yellow: #ffc857;
+    --red: #ff6474;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 25px 16px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+/* Header */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1c9b78, #1765a7);
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+h1 {
+    font-size: 23px;
+    letter-spacing: -0.5px;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: var(--yellow);
+    border-radius: 50%;
+}
+
+.dot.online {
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+}
+
+.dot.offline {
+    background: var(--red);
+}
+
+/* Status */
+
+.status-card {
+    background: linear-gradient(120deg, #142d2b, #142236);
+    border: 1px solid #245044;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.status-card.fault {
+    background: linear-gradient(120deg, #3a1d27, #251923);
+    border-color: #783b4a;
+}
+
+.status-card.stale {
+    background: linear-gradient(120deg, #3b3020, #28251f);
+    border-color: #786035;
+}
+
+.status-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.status-value {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.status-icon {
+    font-size: 30px;
+}
+
+.status-details {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* Section */
+
+.section-title {
+    font-size: 14px;
+    margin: 26px 0 13px;
+    color: #d8e3f5;
+    font-weight: 600;
+}
+
+/* Grid */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 19px;
+    min-width: 0;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.card-title {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.card-icon {
+    font-size: 19px;
+}
+
+.value {
+    font-size: 27px;
+    font-weight: 650;
+    margin-top: 17px;
+    letter-spacing: -1px;
+}
+
+.unit {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.card-footer {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+/* Cell voltage bar */
+
+.bar {
+    height: 5px;
+    background: #26344a;
+    border-radius: 10px;
+    margin-top: 13px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    background: var(--blue);
+    transition: width .4s ease;
+}
+
+.balancing {
+    color: var(--yellow);
+    font-size: 10px;
+    margin-top: 8px;
+    display: none;
+}
+
+.balancing.active {
+    display: block;
+}
+
+/* SoC */
+
+.soc-card {
+    grid-column: span 3;
+}
+
+.soc-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.soc-number {
+    font-size: 34px;
+    font-weight: 700;
+}
+
+.soc-track {
+    height: 9px;
+    background: #26344a;
+    border-radius: 10px;
+    margin-top: 16px;
+    overflow: hidden;
+}
+
+.soc-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #1fa87d, #5be0a9);
+    border-radius: 10px;
+    transition: width .4s ease;
+}
+
+/* Fault section */
+
+.fault-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.fault-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 10px;
+    text-align: center;
+}
+
+.fault-name {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.fault-state {
+    font-size: 12px;
+    font-weight: 650;
+    margin-top: 9px;
+    color: var(--green);
+}
+
+.fault-state.active {
+    color: var(--red);
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: #617087;
+    font-size: 11px;
+    margin-top: 32px;
+    padding-bottom: 10px;
+}
+
+@media(max-width: 650px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .soc-card {
+        grid-column: span 2;
+    }
+
+    .fault-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    h1 {
+        font-size: 19px;
+    }
+
+    .value {
+        font-size: 23px;
+    }
+}
+
+@media(max-width: 360px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .soc-card {
+        grid-column: span 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="brand">
+            <div class="logo">🔋</div>
+            <div>
+                <h1>Battery Management System</h1>
+                <p class="subtitle">3S Lithium-Ion Battery Monitoring</p>
+            </div>
+        </div>
+
+        <div class="connection">
+            <span class="dot" id="connectionDot"></span>
+            <span id="connectionText">Connecting...</span>
+        </div>
+    </header>
+
+    <section class="status-card" id="statusCard">
+        <div>
+            <div class="status-label">SYSTEM STATUS</div>
+            <div class="status-value" id="systemStatus">Connecting...</div>
+            <div class="status-details" id="statusDetails">
+                Waiting for battery data
+            </div>
+        </div>
+        <div class="status-icon" id="statusIcon">⏳</div>
+    </section>
+
+    <div class="section-title">Battery Overview</div>
+
+    <section class="grid">
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-title">Cell 1 Voltage</span>
+                <span class="card-icon">⚡</span>
+            </div>
+            <div class="value" id="cell1">-- <span class="unit">V</span></div>
+            <div class="bar"><div class="bar-fill" id="bar1"></div></div>
+            <div class="balancing" id="bal1">● Balancing Active</div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-title">Cell 2 Voltage</span>
+                <span class="card-icon">⚡</span>
+            </div>
+            <div class="value" id="cell2">-- <span class="unit">V</span></div>
+            <div class="bar"><div class="bar-fill" id="bar2"></div></div>
+            <div class="balancing" id="bal2">● Balancing Active</div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-title">Cell 3 Voltage</span>
+                <span class="card-icon">⚡</span>
+            </div>
+            <div class="value" id="cell3">-- <span class="unit">V</span></div>
+            <div class="bar"><div class="bar-fill" id="bar3"></div></div>
+            <div class="balancing" id="bal3">● Balancing Active</div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-title">Current</span>
+                <span class="card-icon">〰️</span>
+            </div>
+            <div class="value" id="current">-- <span class="unit">A</span></div>
+            <div class="card-footer">Charge / Discharge Current</div>
+        </div>
+
+        <div class="card">
+            <div class="card-top">
+                <span class="card-title">Temperature</span>
+                <span class="card-icon">🌡️</span>
+            </div>
+            <div class="value" id="temperature">-- <span class="unit">°C</span></div>
+            <div class="card-footer">Battery Temperature</div>
+        </div>
+
+        <div class="card soc-card">
+            <div class="soc-content">
+                <div>
+                    <div class="card-title">State of Charge</div>
+                    <div class="soc-number" id="soc">--%</div>
+                    <div class="card-footer">Estimated Battery Charge Level</div>
+                </div>
+                <div style="font-size:38px">🔋</div>
+            </div>
+            <div class="soc-track">
+                <div class="soc-fill" id="socBar"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <div class="section-title">Protection Monitoring</div>
+
+    <section class="fault-grid">
+
+        <div class="fault-item">
+            <div class="fault-name">Overvoltage</div>
+            <div class="fault-state" id="fault0">NORMAL</div>
+        </div>
+
+        <div class="fault-item">
+            <div class="fault-name">Undervoltage</div>
+            <div class="fault-state" id="fault1">NORMAL</div>
+        </div>
+
+        <div class="fault-item">
+            <div class="fault-name">Overtemperature</div>
+            <div class="fault-state" id="fault2">NORMAL</div>
+        </div>
+
+        <div class="fault-item">
+            <div class="fault-name">Overcurrent</div>
+            <div class="fault-state" id="fault3">NORMAL</div>
+        </div>
+
+    </section>
+
+    <footer>
+        BMS Monitoring Dashboard · ESP32 · MQTT
+        <br><br>
+        Last Update: <span id="lastUpdate">No data received</span>
+    </footer>
+
+</div>
+
 <script>
-const TOPIC="anuj76/pce-bms-7q4x/data", s=document.getElementById("s"), m=document.getElementById("m");
-const cl=mqtt.connect("wss://broker.hivemq.com:8884/mqtt"); let last=0;
-cl.on("connect",()=>{cl.subscribe(TOPIC);s.textContent="Waiting for data…"});
-cl.on("message",(_,msg)=>{let d;try{d=JSON.parse(msg)}catch{return}
- if(!Array.isArray(d.c))return; last=Date.now();
- const f=["OV","UV","OT","OC"].filter((_,i)=>d.f>>i&1).join(" ");
- s.textContent=f?"FAULT: "+f:"Normal"; s.style.background=f?"#a22":"#173";
- const rows=d.c.map((v,i)=>["Cell "+(i+1),Number(v).toFixed(2)+" V"+(d.b>>i&1?" (balancing)":"")]);
- rows.push(["Current",d.i+" A"],["Temperature",d.t+" °C"],["SoC",d.soc+" %"]);
- m.replaceChildren(...rows.map(r=>{const e=document.createElement("div");r.forEach(x=>{const p=document.createElement("span");p.textContent=x;e.append(p)});return e}))});
-setInterval(()=>{if(last&&Date.now()-last>5000){s.textContent="No data (stale)";s.style.background="#850"}},1000);
+
+const TOPIC = "anuj76/pce-bms-7q4x/data";
+
+const statusCard = document.getElementById("statusCard");
+const systemStatus = document.getElementById("systemStatus");
+const statusDetails = document.getElementById("statusDetails");
+const statusIcon = document.getElementById("statusIcon");
+
+const connectionDot = document.getElementById("connectionDot");
+const connectionText = document.getElementById("connectionText");
+
+let last = 0;
+let hasData = false;
+
+const faultNames = ["OV", "UV", "OT", "OC"];
+
+function setConnection(status) {
+
+    connectionText.textContent = status;
+
+    connectionDot.className = "dot";
+
+    if (status === "Connected") {
+        connectionDot.classList.add("online");
+    } else if (status === "Disconnected") {
+        connectionDot.classList.add("offline");
+    }
+}
+
+function setSystemStatus(message, type, details, icon) {
+
+    systemStatus.textContent = message;
+    statusDetails.textContent = details;
+    statusIcon.textContent = icon;
+
+    statusCard.className = "status-card";
+
+    if (type === "fault") {
+        statusCard.classList.add("fault");
+    }
+
+    if (type === "stale") {
+        statusCard.classList.add("stale");
+    }
+}
+
+function updateCell(index, voltage, balancing) {
+
+    const value = Number(voltage);
+
+    document.getElementById("cell" + index).innerHTML =
+        value.toFixed(2) + ' <span class="unit">V</span>';
+
+    // Visual scale: 0–4.2 V
+    const percentage = Math.max(0, Math.min(100, value / 4.2 * 100));
+
+    document.getElementById("bar" + index).style.width =
+        percentage + "%";
+
+    document.getElementById("bal" + index).classList.toggle(
+        "active",
+        balancing
+    );
+}
+
+function updateFaults(flags) {
+
+    faultNames.forEach((name, index) => {
+
+        const active = Boolean(flags & (1 << index));
+
+        const element = document.getElementById("fault" + index);
+
+        element.textContent = active ? "FAULT" : "NORMAL";
+
+        element.classList.toggle("active", active);
+
+    });
+
+}
+
+function updateDashboard(data) {
+
+    if (!Array.isArray(data.c) || data.c.length !== 3) {
+        return;
+    }
+
+    const cells = data.c.map(Number);
+    const current = Number(data.i);
+    const temperature = Number(data.t);
+    const soc = Number(data.soc);
+    const faults = Number(data.f);
+    const balancing = Number(data.b);
+
+    if (
+        !cells.every(Number.isFinite) ||
+        !Number.isFinite(current) ||
+        !Number.isFinite(temperature) ||
+        !Number.isFinite(soc) ||
+        !Number.isFinite(faults) ||
+        !Number.isFinite(balancing)
+    ) {
+        return;
+    }
+
+    last = Date.now();
+    hasData = true;
+
+    // Cell readings
+    cells.forEach((voltage, index) => {
+        updateCell(
+            index + 1,
+            voltage,
+            Boolean(balancing & (1 << index))
+        );
+    });
+
+    // Current
+    document.getElementById("current").innerHTML =
+        current.toFixed(2) + ' <span class="unit">A</span>';
+
+    // Temperature
+    document.getElementById("temperature").innerHTML =
+        temperature.toFixed(1) + ' <span class="unit">°C</span>';
+
+    // State of Charge
+    const safeSoc = Math.max(0, Math.min(100, soc));
+
+    document.getElementById("soc").textContent =
+        safeSoc.toFixed(1) + "%";
+
+    document.getElementById("socBar").style.width =
+        safeSoc + "%";
+
+    // Protection flags
+    updateFaults(faults);
+
+    const activeFaults = faultNames.filter(
+        (_, index) => Boolean(faults & (1 << index))
+    );
+
+    if (activeFaults.length > 0) {
+
+        setSystemStatus(
+            "FAULT DETECTED",
+            "fault",
+            "Active Protection: " + activeFaults.join(", "),
+            "⚠️"
+        );
+
+    } else {
+
+        setSystemStatus(
+            "SYSTEM NORMAL",
+            "normal",
+            "Battery monitoring is operating normally",
+            "✓"
+        );
+
+    }
+
+    document.getElementById("lastUpdate").textContent =
+        new Date(last).toLocaleTimeString();
+
+}
+
+// MQTT Connection
+
+const client = mqtt.connect(
+    "wss://broker.hivemq.com:8884/mqtt"
+);
+
+client.on("connect", () => {
+
+    setConnection("Connected");
+
+    client.subscribe(TOPIC, (error) => {
+
+        if (error) {
+            setConnection("Disconnected");
+        }
+
+    });
+
+    if (!hasData) {
+        setSystemStatus(
+            "WAITING FOR DATA",
+            "stale",
+            "Connected to MQTT. Waiting for ESP32 readings.",
+            "📡"
+        );
+    }
+
+});
+
+client.on("message", (topic, message) => {
+
+    if (topic !== TOPIC) return;
+
+    try {
+
+        const data = JSON.parse(message.toString());
+
+        updateDashboard(data);
+
+    } catch (error) {
+
+        console.error("Invalid MQTT message:", error);
+
+    }
+
+});
+
+client.on("reconnect", () => {
+    setConnection("Connecting...");
+});
+
+client.on("offline", () => {
+    setConnection("Disconnected");
+});
+
+client.on("close", () => {
+    setConnection("Disconnected");
+});
+
+client.on("error", (error) => {
+    console.error("MQTT Error:", error);
+    setConnection("Disconnected");
+});
+
+// Stale data detection
+
+setInterval(() => {
+
+    if (last && Date.now() - last > 5000) {
+
+        setSystemStatus(
+            "DATA INTERRUPTED",
+            "stale",
+            "No new battery readings received for more than 5 seconds.",
+            "⚠️"
+        );
+
+    }
+
+}, 1000);
+
 </script>
+
+</body>
+</html>
